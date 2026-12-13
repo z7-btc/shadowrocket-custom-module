@@ -450,6 +450,11 @@ function main(config) {
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/ChatGPT.png",
       type: "select",
       proxies: [
+        // 2026-12-13 用户要求加回「选择代理」并设为默认：
+        // 原来钉死日本，切到节点质量差的订阅（如良心云）时 AI 服务会
+        // 一棵树上吊死；走「选择代理」（默认自动选择 Smart 组）可在
+        // 18 个地区组之间动态挑活的。
+        "选择代理",
         "日本节点",
         "台湾节点",
         "新加坡节点",
@@ -1104,6 +1109,11 @@ function main(config) {
     // Mihomo 虚拟网卡标记为"无法访问 Internet"。
     "DOMAIN-SUFFIX,msftconnecttest.com,DIRECT",
     "DOMAIN-SUFFIX,msftncsi.com,DIRECT",
+    // BT 客户端 (qBittorrent) 一律直连：
+    // 2026-12-13 实测，BT 走 Final→选择代理→自动选择，海量 P2P 连接会把
+    // 当前订阅的地区组节点打到超时（一天 5000+ 条内核报错），连带 Claude
+    // Code 等正常流量一起挂；BT 流量本来就不需要代理，直连最干净。
+    "PROCESS-NAME,qbittorrent.exe,DIRECT",
     "RULE-SET,Z7_CHATGPT,CHATGPT",
     "RULE-SET,Z7_MEXC,MEXC",
     "RULE-SET,Z7_BITGET,BITGET",
