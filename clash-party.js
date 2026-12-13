@@ -468,6 +468,21 @@ function main(config) {
       ]
     },
     {
+      name: "BT下载",
+      icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png",
+      type: "select",
+      proxies: [
+        // 2026-12-13：BT 不能直连——境外种子直连拿不到 peer（实测全部 0 B/s）。
+        // 但 BT 走「自动选择」会把海量 P2P 连接铺满所有地区组，把节点打爆
+        // （同日实测 5000+ 条超时）。折中：单独成组专供 qBittorrent，默认
+        // 「选择代理」，也可在「BT下载」组里钉一个具体节点专供 BT，
+        // 这样它只会占用这一条线路，不再连累 AI服务 等正常流量。
+        "选择代理",
+        ...allProxyNames,
+        "DIRECT",
+      ]
+    },
+    {
       name: "加密货币",
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Cryptocurrency_1.png",
       type: "select",
@@ -904,6 +919,7 @@ function main(config) {
         "手动选择",
         "静态资源",
         "AI服务",
+        "BT下载",
         "加密货币",
         "金融服务",
         "苹果服务",
@@ -1109,11 +1125,12 @@ function main(config) {
     // Mihomo 虚拟网卡标记为"无法访问 Internet"。
     "DOMAIN-SUFFIX,msftconnecttest.com,DIRECT",
     "DOMAIN-SUFFIX,msftncsi.com,DIRECT",
-    // BT 客户端 (qBittorrent) 一律直连：
-    // 2026-12-13 实测，BT 走 Final→选择代理→自动选择，海量 P2P 连接会把
-    // 当前订阅的地区组节点打到超时（一天 5000+ 条内核报错），连带 Claude
-    // Code 等正常流量一起挂；BT 流量本来就不需要代理，直连最干净。
-    "PROCESS-NAME,qbittorrent.exe,DIRECT",
+    // BT 客户端 (qBittorrent) 走专属「BT下载」组：
+    // 2026-12-13 实测：直连拿不到境外 peer（0 B/s 下不动）；走 Final→选择代理
+    // →自动选择又会把海量 P2P 连接铺满所有地区组、把节点打爆（一天 5000+
+    // 条内核报错），连带 Claude Code 等正常流量一起挂。新的「BT下载」组默认
+    // 走选择代理，也可单独钉一个节点，BT 只占这一条线路。
+    "PROCESS-NAME,qbittorrent.exe,BT下载",
     "RULE-SET,Z7_CHATGPT,CHATGPT",
     "RULE-SET,Z7_MEXC,MEXC",
     "RULE-SET,Z7_BITGET,BITGET",
