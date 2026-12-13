@@ -15,6 +15,45 @@
 
 function main(config) {
   // ==============================
+  // 0. 自建节点按「实测落地」重命名（2026-12-13）
+  // ------------------------------------------------------------------
+  // 订阅里自建节点的名字（如 "🇺🇸 US 官方优选 145ms"）标的是「Cloudflare 优选
+  // 入口 IP」的位置，不是真实出口位置。按节点名分组会被它带偏。
+  // 2026-12-13 用临时 mihomo 实例对 16 个自建节点逐节点实测 3 轮：
+  //   出口全是 Cloudflare AS13335 共享出口池，落在德国 Dreieich（个别请求漂到
+  //   印度孟买，入口选哪个节点无关——16 个节点其实是同一个落地）。
+  // 处理：按 SNI 识别自建节点，剥掉名字里不准的国家标签，统一加真实落地区号，
+  // 让它们自动进「德国节点」组。以后自建服务换了真实落地、或新增别地区节点，
+  // 只需改 selfBuiltProfiles 表（按 servername 正则识别、prefix 写实测地区）。
+  // ==============================
+  const selfBuiltProfiles = [
+    {
+      // 识别：自建 vless 的 TLS 域名（servername/SNI 或 ws Host 头）
+      sni: /^markreynolds\.top$/i,
+      // 实测落地（2026-12-13 三轮实测）：德国（Cloudflare 出口）
+      prefix: "🇩🇪 DE",
+    },
+  ];
+
+  if (Array.isArray(config.proxies)) {
+    config.proxies.forEach(p => {
+      const wsHost = p["ws-opts"] && p["ws-opts"].headers &&
+        (p["ws-opts"].headers.Host || p["ws-opts"].headers.host);
+      const sni = String(p.servername || p.sni || wsHost || "");
+      const prof = selfBuiltProfiles.find(x => x.sni.test(sni));
+      if (!prof) return;
+      // 剥掉名字里所有不准的国家标签（旗子和文字），再统一加实测前缀，幂等
+      const baseName = String(p.name || "")
+        .replace(/🇺🇸|🇩🇪|🇮🇳|🇬🇧|🇫🇷|🇯🇵|🇸🇬|🇭🇰|🇹🇼|🇰🇷/g, "")
+        .replace(/\b(?:US|USA|DE|IN|GB|UK|FR|JP|SG|HK|TW|KR|United\s*States)\b/gi, "")
+        .replace(/美国|德国|印度|英国|法国|日本|新加坡|香港|台湾|韩国/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      p.name = `${prof.prefix} ${baseName}`.trim();
+    });
+  }
+
+  // ==============================
   // 1. 地区代理组（第一层：url-test 智能组）
   //    每个国家一个，内部自动测速挑最快节点
   //    开启 Smart Group 后会显示成  "日本节点(Smart Group)"
