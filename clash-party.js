@@ -495,6 +495,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -514,6 +515,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
       ]
     },
@@ -616,13 +618,13 @@ function main(config) {
       name: "哔哩哔哩",
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/bilibili.png",
       type: "select",
-      proxies: ["DIRECT", "台湾节点", "香港节点"]
+      proxies: ["DIRECT", "台湾节点", "香港节点", "选择代理"]
     },
     {
       name: "巴哈姆特",
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Bahamut.png",
       type: "select",
-      proxies: ["台湾节点", "手动选择", "DIRECT"]
+      proxies: ["台湾节点", "选择代理", "手动选择", "DIRECT"]
     },
     {
       name: "Youtube",
@@ -638,6 +640,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -656,6 +659,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -674,6 +678,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -691,6 +696,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -709,6 +715,7 @@ function main(config) {
         "德国节点",
         "印度节点",
         "马来西亚节点",
+        "选择代理",
         "手动选择",
         "DIRECT",
       ]
@@ -775,7 +782,7 @@ function main(config) {
       name: "Truth Social",
       icon: "https://cdn.jsdelivr.net/gh/powerfullz/override-rules@master/icons/Truth_Social.png",
       type: "select",
-      proxies: ["美国节点", "手动选择"]
+      proxies: ["美国节点", "选择代理", "手动选择"]
     },
     {
       name: "E-Hentai",
