@@ -1127,6 +1127,12 @@ function main(config) {
   // ==============================
 
   const customRules = [
+    // LuxAlgo（vela.luxalgo.com 等，Vercel 托管）：
+    // 2026-12-15 实测：国内明文 DNS 被污染成 221.228.32.13（江苏电信），
+    // 触发后面的 GEOIP,cn,DIRECT 走直连 → 连接被拒打不开；真实 IP 是
+    // 216.150.x.x。这个域名不在任何 Geosite/GFWList 名单里，所以要在
+    // GEOIP,cn 之前显式点名送进代理。
+    "DOMAIN-SUFFIX,luxalgo.com,选择代理",
     // Windows 联网体检域名（NCSI）必须走直连：
     // 否则会被后面的 StaticResources 规则丢给代理节点，体检失败后系统会把
     // Mihomo 虚拟网卡标记为"无法访问 Internet"。
