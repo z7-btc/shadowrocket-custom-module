@@ -979,11 +979,19 @@ function main(config) {
     ...regionGroups.map(g => g.name),
     ...businessGroups.map(g => g.name)
   ]);
-  config["proxy-groups"] = [
+  const mergedGroups = [
     ...regionGroups,
     ...businessGroups,
     ...utilityGroups.filter(g => !customNames.has(g.name))
   ];
+  // 「自动选择」组提到最前面（2026-12-29 用户要求）：
+  // Clash Party 代理页的分组卡片顺序 = config 里 proxy-groups 的先后顺序，
+  // 原先它排在地区组/应用组之后（第 58 个卡片），要翻很久才能找到。
+  const autoSelectIndex = mergedGroups.findIndex(g => g.name === "自动选择");
+  if (autoSelectIndex > 0) {
+    mergedGroups.unshift(mergedGroups.splice(autoSelectIndex, 1)[0]);
+  }
+  config["proxy-groups"] = mergedGroups;
 
   // 空组兜底改成「拒绝」而不是「直连」：
   // include-all 组过滤不到任何节点时，内核默认会塞一个 COMPATIBLE 占位成员——它本质是
