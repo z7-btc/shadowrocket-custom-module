@@ -35,6 +35,24 @@ function main(config) {
     },
   ];
 
+  // ==============================
+  // 0-0. 剔除「公告型」假节点（2026-12-29）
+  // ------------------------------------------------------------------
+  // 订阅里有几条名字带「剩余流量：…」「套餐到期：…」「距离下次重置…」的公告节点
+  // （其实是某个 JP 节点同配置的重复项）。它们名字里的 🇯🇵 会被「日本节点」组的
+  // filter 命中，还曾是「手动选择」组的第一项——被选成默认节点后实测 YouTube 只有
+  // 0.16Mbps（2026-12-29 测速），用户「能 ping 通但视频打不开、Telegram 发不出去」
+  // 就是它。统一从 proxies 剔除，任何组都不会再选中它。
+  // ==============================
+  const FAKE_NODE_RE = /到期|剩余流量|距离下次重置|不允许|打开官网|请复制|重要提示/;
+  if (Array.isArray(config.proxies)) {
+    const beforeCount = config.proxies.length;
+    config.proxies = config.proxies.filter(p => !FAKE_NODE_RE.test(String(p.name || "")));
+    if (config.proxies.length !== beforeCount) {
+      console.log("[clash-party] 剔除公告假节点 " + (beforeCount - config.proxies.length) + " 个");
+    }
+  }
+
   if (Array.isArray(config.proxies)) {
     config.proxies.forEach(p => {
       const wsHost = p["ws-opts"] && p["ws-opts"].headers &&
@@ -322,6 +340,22 @@ function main(config) {
       lazy: false
     }
   ];
+
+  // 2026-12-29 用户要求「测速完点这些节点分组，默认用的就是速度最快的节点」：
+  // 地区组原来是 url-test（会被 Smart 内核转成 smart 组，按延迟/权重自动挑），
+  // 但实测「延迟低 ≠ 实际快」（如 JP 高速 CTCU 系列 ping 得通但 YouTube 仅 0.1-0.3Mbps）。
+  // 改为普通 select 组：
+  //   - 最后执行的 speed-rank.js 会把这些 include-all+filter 组落成显式成员名单，
+  //     按「YouTube 实测速度」从快到慢排 → 默认第一个 = 该地区最快节点
+  //     （实测 mihomo 对 include-all 组按节点名排序，光调 config.proxies 顺序没用）
+  //   - select 组不做周期性延迟探测（更不容易被机场风控）
+  regionGroups.forEach(g => {
+    g.type = "select";
+    delete g.url;
+    delete g.interval;
+    delete g.tolerance;
+    delete g.lazy;
+  });
 
   // ==============================
   // 2. 业务代理组（第二层：select 选择组）
@@ -843,10 +877,10 @@ function main(config) {
     {
       name: "自动选择",
       icon: "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Auto.png",
-      type: "url-test",
-      url: "https://cp.cloudflare.com",
-      interval: 60,
-      tolerance: 20,
+      // 2026-12-29：原来 url-test（→ Smart 内核转 smart 组，按延迟/权重自动挑）；
+      // 改为 select，成员顺序由 speed-rank.js 按「组内最快节点实测速度」重排，
+      // 默认选第一个 = 实测最快的那组；用户点哪个组就固定用哪个组。
+      type: "select",
       proxies: [
         "香港节点",
         "台湾节点",
