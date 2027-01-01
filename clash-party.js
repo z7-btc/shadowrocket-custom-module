@@ -1177,6 +1177,12 @@ function main(config) {
   // ==============================
 
   const customRules = [
+    // tradenow.top 全家桶（payment/email/quant/maus/rebate/aibook 都在法国 VPS 217.76.59.123）：
+    // 2027-01-01 实测：兜底 Final→选择代理→手动选择 钉的「🇯🇵 JP 高速01|BGP|CTCUCM」到这台
+    // 法国 VPS 的线路几乎不通（delay 测试连续超时 >5s/报错），导致 payment-center / email-center
+    // 的 MCP 在 Claude Code 5 秒握手探测里 CONNECT_TIMEOUT。直连/新加坡节点都只要 0.25~0.7s，
+    // 新加坡最稳（实测无超时），整域送进「新加坡节点」组（主站挂 Cloudflare 走新加坡也 ~200ms）。
+    "DOMAIN-SUFFIX,tradenow.top,新加坡节点",
     // LuxAlgo（vela.luxalgo.com 等，Vercel 托管）：
     // 2026-12-15 实测：国内明文 DNS 被污染成 221.228.32.13（江苏电信），
     // 触发后面的 GEOIP,cn,DIRECT 走直连 → 连接被拒打不开；真实 IP 是
